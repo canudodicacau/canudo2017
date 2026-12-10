@@ -247,6 +247,25 @@ input:focus,select:focus{outline:none;border-color:var(--pu);box-shadow:0 0 0 3p
 .cx-grid .n{text-align:right;font-weight:600}
 .cb-chk{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);margin:2px 0 4px}
 .cb-chk input{width:18px;height:18px;min-height:0;accent-color:var(--pu)}
+/* NATAL + CHOCOTTONES */
+.tg-ch{background:#FEE2E2;color:#991B1B}
+.bnt{background:#B91C1C;border-color:#B91C1C;color:#fff}
+.nt-hd{background:linear-gradient(135deg,#7F1D1D,#B91C1C 55%,#166534);border-radius:var(--rl);padding:16px;margin-bottom:14px;color:#fff}
+.nt-hd h2{font-size:16px;font-weight:700;margin-bottom:2px}
+.nt-kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.nt-kp>div{background:rgba(255,255,255,.16);border-radius:10px;padding:10px}
+.nt-kp .v{font-size:17px;font-weight:700}.nt-kp .l{font-size:11px;opacity:.85;margin-top:2px}
+@media(min-width:769px){.nt-kp{grid-template-columns:repeat(4,1fr)}}
+.nl-row{display:grid;grid-template-columns:1.5fr 1.2fr 70px 34px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px solid var(--b)}
+.nl-row:last-child{border-bottom:none}
+.nl-row select,.nl-row input{width:100%;padding:8px;border:1.5px solid var(--b2);border-radius:8px;font-family:var(--f);font-size:13px;background:var(--s);color:var(--t);min-height:38px}
+.nl-row label{display:block;font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.nl-pr{grid-column:1/-1;font-size:12px;color:var(--t2);margin-top:-2px}
+.nt-add{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}.nt-add .btn{min-width:0;padding:6px 4px}@media(max-width:768px){.nt-add{grid-template-columns:1fr 1fr}}
+.ptb{width:100%;border-collapse:collapse;font-size:13px}
+.ptb th{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:6px 4px;border-bottom:1px solid var(--b)}
+.ptb td{padding:7px 4px;border-bottom:1px solid var(--b)}.ptb .n{text-align:right}
+@media(max-width:768px){.nl-row{grid-template-columns:1fr 1fr 60px 34px}}
 /* CMV EXPLAINER */
 .cmv-box{background:var(--s2);border-radius:var(--rl);padding:14px;margin-bottom:16px;border:1px solid var(--b)}
 .cmv-box h4{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--t)}
@@ -368,7 +387,7 @@ function mergeEstado(remote, local) {
   const merged = {...local};
   const allDeleted = Array.from(new Set([...(local._deletedIds||[]), ...(remote._deletedIds||[])]));
   merged._deletedIds = allDeleted;
-  ['clientes','pedidos','regioes','perdas','ingredientes','produtos','combosNovos'].forEach(k => {
+  ['clientes','pedidos','regioes','perdas','ingredientes','produtos','combosNovos','chocos','cestasNatal'].forEach(k => {
     merged[k] = mergeArrPorId(remote[k], local[k], allDeleted);
   });
   return merged;
@@ -412,7 +431,7 @@ DOC.onSnapshot((snap) => {
       if (typeof rDash === 'function') rDash();
       if (typeof atualizarBadges === 'function') atualizarBadges();
       const pg = document.querySelector('.ni.active')?.dataset?.p;
-      const fns = {pedidos:rPD,instagram:rIG,clientes:rCL,repor:rRP,mensal:rMensal,ranking:rRank,perdas:rPerdas,operacional:rOp,config:rCfg,produtos:rProd};
+      const fns = {pedidos:rPD,instagram:rIG,clientes:rCL,repor:rRP,mensal:rMensal,ranking:rRank,perdas:rPerdas,operacional:rOp,config:rCfg,produtos:rProd,natal:rNatal,chocos:rChocos};
       if (pg && fns[pg]) fns[pg]();
       console.log("🔄 Sincronizado do Firebase");
     }
@@ -460,6 +479,11 @@ console.log("🔥 Firebase conectado!");
     <div class="ni" data-p="instagram" onclick="go('instagram')"><span class="nicon">📸</span>Instagram / Direto</div>
     <div class="ni" data-p="clientes" onclick="go('clientes')"><span class="nicon">👥</span>Clientes</div>
     <div class="ni" data-p="repor" onclick="go('repor')"><span class="nicon">🔁</span>Repor<span class="nb" id="nb-rp" style="display:none">0</span></div>
+  </div>
+  <div class="ns" id="ns-natal">
+    <div class="nl">Natal</div>
+    <div class="ni" data-p="natal" onclick="go('natal')" style="color:#B91C1C"><span class="nicon">🎄</span>Encomendas Natal<span class="nb" id="nb-nt" style="display:none">0</span></div>
+    <div class="ni" data-p="chocos" onclick="go('chocos')" style="color:#B91C1C"><span class="nicon">🎂</span>Chocottones</div>
   </div>
   <div class="ns">
     <div class="nl">Análise</div>
@@ -721,6 +745,29 @@ console.log("🔥 Firebase conectado!");
     </div>
   </div>
 
+  <!-- ══ NATAL ══ -->
+  <div id="pg-natal" class="pg">
+    <div class="nt-hd"><h2>🎄 Encomendas de Natal</h2><div class="ts" style="color:#fff;opacity:.85">Chocottones, cestas, cones e cookies — entram no faturamento do painel</div><div class="nt-kp" id="nt-kp"></div></div>
+    <div class="fb"><div style="font-size:15px;font-weight:700">Encomendas</div><button class="btn bnt" onclick="abrirNatal()">+ Nova encomenda</button></div>
+    <div class="seg" id="nt-seg"><button class="btn bsm on" data-f="" onclick="ntFiltro('')">Ativas</button><button class="btn bsm" data-f="rec" onclick="ntFiltro('rec')">💰 A receber</button><button class="btn bsm" data-f="ent" onclick="ntFiltro('ent')">✅ Entregues</button><button class="btn bsm" data-f="all" onclick="ntFiltro('all')">Todas</button></div>
+    <div id="nt-list"></div>
+    <div class="card" style="margin-top:18px;border-left:4px solid #B91C1C">
+      <div class="ch"><span class="ct">🧺 Cestas de Natal</span></div>
+      <p class="ts">O preço da cesta é o do chocottone Tradicional. Com outro sabor, soma a diferença de preço do chocottone (ex.: Kinder +R$ 20). O custo é calculado sozinho: chocottone do sabor escolhido + cones + cookies + extras + embalagem.</p>
+    </div>
+    <div id="cs-list"></div>
+    <button class="btn bnt bw" onclick="addCestaN()" style="margin-bottom:14px">+ Nova cesta</button>
+  </div>
+
+  <!-- ══ CHOCOTTONES ══ -->
+  <div id="pg-chocos" class="pg"><div style="max-width:760px">
+    <div class="card"><div class="ch"><span class="ct">📅 Quantos fazer por dia</span></div><p class="ts" style="margin-bottom:6px">Pela data de entrega das encomendas que ainda não foram entregues nem canceladas. Já soma os chocottones de dentro das cestas.</p><div id="ch-prod"></div></div>
+    <div class="card"><div class="ch"><span class="ct">🎂 Vendidos por sabor</span></div><div id="ch-res"></div></div>
+    <div class="card"><div class="ch"><span class="ct">🧾 Preço dos ingredientes do chocottone</span></div><p class="ts" style="margin-bottom:6px">Mesma lista de ingredientes de Produtos & Combos. Mudou aqui, muda lá.</p><div id="ch-ing"></div><button class="btn bsm bou" onclick="addIngC()">+ Ingrediente</button></div>
+    <div id="ch-list"></div>
+    <button class="btn bnt bw" onclick="addChoco()" style="margin-bottom:14px">+ Novo sabor de chocottone</button>
+  </div></div>
+
   <!-- ══ CONFIG ══ -->
   <div id="pg-config" class="pg">
     <div style="max-width:560px">
@@ -764,6 +811,11 @@ console.log("🔥 Firebase conectado!");
           <div class="fg"><label>Meta de cookies 🍪</label><input type="number" id="cc-mk" placeholder="ex: 100"></div>
         </div>
         <button class="btn bp bw" onclick="sMt()">Salvar Metas</button>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ct">🎄 Natal e Chocottones</span></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)"><input type="checkbox" id="cc-natal" onchange="S.config.natalOn=this.checked;svS();apNatal();" style="width:18px;height:18px;min-height:0;accent-color:#B91C1C"> Mostrar as abas Natal e Chocottones no menu</label>
+        <p class="ts" style="margin-top:6px">Desligue quando a campanha acabar. As encomendas continuam guardadas e no faturamento dos meses delas.</p>
       </div>
       <div class="card">
         <div class="ch"><span class="ct">📥 Exportar Dados</span></div>
@@ -914,6 +966,29 @@ console.log("🔥 Firebase conectado!");
 </div>
 </div>
 
+<!-- MODAL NATAL -->
+<div class="ov" id="ov-natal"><div class="md">
+  <div class="drag"></div>
+  <div class="mh"><h3 id="nt-t">Encomenda de Natal</h3><button class="mclose" onclick="document.getElementById('ov-natal').classList.remove('open')">✕</button></div>
+  <div class="fr2">
+    <div class="fg"><label>Cliente</label><input type="text" id="nt-nm" placeholder="Nome, @ ou empresa"></div>
+    <div class="fg"><label>WhatsApp</label><input type="tel" id="nt-tel" placeholder="(41) 9...." inputmode="tel"></div>
+  </div>
+  <div class="pi-box" id="nt-lines"></div>
+  <div class="nt-add"><button class="btn bsm bou" type="button" onclick="ntAdd('choco')">+ 🎂 Chocottone</button><button class="btn bsm bou" type="button" onclick="ntAdd('cesta')">+ 🧺 Cesta</button><button class="btn bsm bou" type="button" onclick="ntAdd('cone')">+ 🍦 Cone</button><button class="btn bsm bou" type="button" onclick="ntAdd('cookie')">+ 🍪 Cookie</button></div>
+  <div class="fr2">
+    <div class="fg"><label>Data de entrega</label><input type="date" id="nt-de"></div>
+    <div class="fg"><label>Status</label><select id="nt-st"><option value="pendente">⏳ Pendente</option><option value="producao">🔧 Em Produção</option><option value="enviado">📦 Enviado</option><option value="entregue">✅ Entregue</option><option value="cancelado">❌ Cancelado</option></select></div>
+  </div>
+  <div class="fg"><label>Desconto (%)</label><input type="number" id="nt-ds" min="0" max="100" step="0.5" value="0" inputmode="decimal" oninput="cNatal()"></div>
+  <div class="fg"><label>Sinal recebido (R$)</label><div style="display:flex;gap:6px"><input type="number" id="nt-sn" step="0.01" value="0" inputmode="decimal" oninput="cNatal()" style="flex:1"><button class="btn bsm" type="button" onclick="ntSinal()">50%</button></div></div>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);margin-bottom:12px"><input type="checkbox" id="nt-qt" onchange="cNatal()" style="width:18px;height:18px;min-height:0;accent-color:#B91C1C"> Já recebi o valor total</label>
+  <div class="fg"><label>Observações</label><input type="text" id="nt-ob" placeholder="endereço, horário, sabores dos cones..."></div>
+  <div class="lbox" id="nt-res"></div>
+  <button class="btn bnt bw" onclick="salvarNatal()" style="margin-bottom:10px">Salvar encomenda</button>
+  <button class="btn bou bw" onclick="document.getElementById('ov-natal').classList.remove('open')">Cancelar</button>
+</div></div>
+
 <div class="toast" id="toast"></div>
 <script>
 const MS=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -954,7 +1029,7 @@ function ldS(){
       if(p.nome)S.nome=Object.assign({},S.nome,p.nome);
       if(p.combos)S.combos=Object.assign({},S.combos,p.combos);
       if(p.gasolinaIG)S.gasolinaIG=p.gasolinaIG;
-      ['ingredientes','produtos','combosNovos','_deletedIds'].forEach(k2=>{if(Array.isArray(p[k2]))S[k2]=p[k2];});
+      ['ingredientes','produtos','combosNovos','chocos','cestasNatal','_deletedIds'].forEach(k2=>{if(Array.isArray(p[k2]))S[k2]=p[k2];});
       if(S.clientes.length)break;
     }
   }catch(e){}
@@ -1002,6 +1077,8 @@ const entP=p=>p.tipo==='revenda'?(p.entrega||0):0;
 const lucBruto=p=>tP(p)-cvP(p)-entP(p);
 // lucLiq: receita - custo variável - entrega - rateio fixo
 const lucLiq=p=>tP(p)-cvP(p)-entP(p)-cfP(p);
+// custo só dos cookies avulsos (pedidos de Natal guardam o custo do chocottone separado em cvNt)
+const cvCkP=p=>p.cvCk!=null?p.cvCk:(p.tipo==='natal'?0:(p.cvX||0));
 
 const medal=v=>v>=500?{l:'Ouro',i:'🥇',c:'bgo'}:v>=300?{l:'Prata',i:'🥈',c:'bsi'}:v>=100?{l:'Bronze',i:'🥉',c:'bbr'}:null;
 const volCl=(id,mes=null)=>S.pedidos.filter(p=>p.clienteId===id&&(mes===null||p.mes===mes)).reduce((a,p)=>a+p.qtd,0);
@@ -1389,7 +1466,7 @@ function migCookiesV1(){
 // ── PEDIDO: combos e cookies (só Instagram/Direto) ──
 let PD={ck:{},cb:{}};
 function itensTxt(p){
-  const pt=[];if(p.qtd>0||!p.ck)pt.push(`${fmtN(p.qtd)} cones`);if(p.ck>0)pt.push(`${fmtN(p.ck)} cookie${p.ck>1?'s':''}`);
+  const pt=[];if(p.choc>0)pt.push(`${fmtN(p.choc)} chocottone${p.choc>1?'s':''}`);if(p.qtd>0||(!p.ck&&!p.choc))pt.push(`${fmtN(p.qtd)} cones`);if(p.ck>0)pt.push(`${fmtN(p.ck)} cookie${p.ck>1?'s':''}`);
   return pt.join(' + ');
 }
 function barraMetaCk(qtd){
@@ -1399,7 +1476,8 @@ function barraMetaCk(qtd){
 }
 function itensTag(p){
   let h='';
-  if(p.qtd>0||!p.ck)h+=`<span class="tg tg-co">🍦 ${fmtN(p.qtd)}</span>`;
+  if(p.choc>0)h+=`<span class="tg tg-ch">🎂 ${fmtN(p.choc)}</span>`;
+  if(p.qtd>0||(!p.ck&&!p.choc))h+=`<span class="tg tg-co">🍦 ${fmtN(p.qtd)}</span>`;
   if(p.ck>0)h+=`<span class="tg tg-ck">🍪 ${fmtN(p.ck)}</span>`;
   if(p.combos&&p.combos.length)h+=`<span class="tg tg-cb">🎁 Combo</span>`;
   return h;
@@ -1443,16 +1521,249 @@ function pdCalc(){
   const fatCk=(tabCo+tabCk)>0?rec*tabCk/(tabCo+tabCk):0;
   return {q,pr,conesTot,subtotal,descPct,descVal,rec,cvX,cookies,ck,combos,fatCk};
 }
+
+// ══════════ NATAL + CHOCOTTONES ══════════
+function seedNatal(){
+  if(!Array.isArray(S.chocos))S.chocos=[];
+  if(!Array.isArray(S.cestasNatal))S.cestasNatal=[];
+  if(S.config.natalOn==null)S.config.natalOn=true;
+  if(S.config.natalSeedV1)return;
+  if(!Array.isArray(S.ingredientes))S.ingredientes=[];
+  const b=Date.now()+800;let k=0;
+  const ing=(nome,preco,qtdEmb,un)=>{let i=S.ingredientes.find(x=>x.nome.trim().toLowerCase()===nome.toLowerCase());if(!i){i={id:b+(k++),nome,preco,qtdEmb,un};S.ingredientes.push(i);}return i.id;};
+  const base=ing('Base de chocottone (pronta)',12.99,1,'un'),cob=ing('Chocolate da cobertura (chocottone)',35,1000,'g'),gan=ing('Ganache (receita própria)',27.10,1000,'g'),
+        nha=ing('Nhá benta de Ninho (receita própria)',19.19,1000,'g'),kin=ing('Kinder Bueno (granel)',65,1000,'g'),fer=ing('Adicional Ferrero (castanha + bombom)',4,1,'un');
+  if(!S.chocos.length)S.chocos=[
+    {id:b+50,nome:'Tradicional',preco:89.90,rend:1,emb:6.70,ades:5.99,itens:[{ing:base,q:1},{ing:cob,q:100},{ing:gan,q:180},{ing:nha,q:120}]},
+    {id:b+51,nome:'Ferrero Rocher',preco:99.90,rend:1,emb:6.70,ades:5.99,itens:[{ing:base,q:1},{ing:cob,q:100},{ing:gan,q:180},{ing:nha,q:120},{ing:fer,q:1}]},
+    {id:b+52,nome:'Kinder Bueno',preco:109.90,rend:1,emb:6.70,ades:5.99,itens:[{ing:base,q:1},{ing:cob,q:100},{ing:kin,q:150},{ing:nha,q:150}]},
+  ];
+  if(!S.cestasNatal.length)S.cestasNatal=[
+    {id:b+60,nome:'Cesta 1 — Chocottone',preco:89.90,cones:0,cookies:0,extras:[],emb:5.99,caixa:true},
+    {id:b+61,nome:'Cesta 2 — Chocottone + 5 cones',preco:139.90,cones:5,cookies:0,extras:[],emb:5.99,caixa:true},
+    {id:b+62,nome:'Cesta 3 — Chocottone + 10 cones + 3 cookies',preco:269.90,cones:10,cookies:3,extras:[{nome:'Drágeas',custo:4},{nome:'Mini chocolates',custo:3}],emb:5.99,caixa:true},
+  ];
+  S.config.natalSeedV1=true;
+  svS();
+}
+function apNatal(){
+  const on=S.config.natalOn!==false;const el=document.getElementById('ns-natal');if(el)el.style.display=on?'':'none';
+  const pg=document.querySelector('.ni.active')?.dataset?.p;if(!on&&(pg==='natal'||pg==='chocos'))go('dashboard');
+  ntBadge();
+}
+const chocById=id=>(S.chocos||[]).find(c=>c.id===id);
+const cestaNById=id=>(S.cestasNatal||[]).find(c=>c.id===id);
+const chocMin=()=>Math.min(...(S.chocos||[]).map(c=>c.preco||0).filter(v=>v>0),Infinity);
+const chocCv=c=>c?calcProd(c).cv:0;
+const ckMedio=()=>{const L=(S.produtos||[]);return L.length?L.reduce((a,p)=>a+calcProd(p).cv,0)/L.length:0;};
+const ckPrecoMedio=()=>{const L=(S.produtos||[]).filter(p=>p.preco>0);return L.length?L.reduce((a,p)=>a+p.preco,0)/L.length:18.9;};
+const prConeN=()=>S.config.precoDir||12.9;
+function cestaPreco(cs,sab){const m=chocMin();return (cs.preco||0)+(sab&&isFinite(m)?Math.max(0,(sab.preco||0)-m):0);}
+function cestaCusto(cs,sab){
+  // custo sem os cones (os cones entram pela quantidade do pedido, com o custo do cone das Configurações)
+  const ch=sab?calcProd(sab).cv-(sab.ades||0)-(cs.caixa?0:(sab.emb||0)):0;
+  return ch+(cs.cookies||0)*ckMedio()+(cs.extras||[]).reduce((a,e)=>a+(e.custo||0),0)+(cs.emb||0);
+}
+// ── cálculo de uma encomenda ──
+function ntCalc(lines,desc){
+  let sub=0,conesTot=0,cvNt=0,cvCk=0,tabCo=0,tabCk=0,tabNt=0,ckCesta=0;const chocMap={},ckMap={},extras={};
+  (lines||[]).forEach(l=>{const q=Math.max(0,parseInt(l.q)||0);if(!q)return;
+    if(l.k==='choco'){const c=chocById(l.id);if(!c)return;const pu=c.preco||0;l.pu=pu;sub+=q*pu;tabNt+=q*pu;cvNt+=q*chocCv(c);chocMap[c.id]=(chocMap[c.id]||0)+q;}
+    else if(l.k==='cesta'){const cs=cestaNById(l.id),sab=chocById(l.sab);if(!cs)return;const pu=cestaPreco(cs,sab);l.pu=pu;sub+=q*pu;
+      conesTot+=q*(cs.cones||0);cvNt+=q*cestaCusto(cs,sab);if(sab)chocMap[sab.id]=(chocMap[sab.id]||0)+q;ckCesta+=q*(cs.cookies||0);
+      (cs.extras||[]).forEach(e=>{extras[e.nome]=(extras[e.nome]||0)+q;});
+      // divisão do preço da cesta: cones pela tabela, o resto é Natal
+      const tc=(cs.cones||0)*prConeN(),tn=(sab?sab.preco:0)+(cs.cookies||0)*ckPrecoMedio()+(cs.extras||[]).reduce((a,e)=>a+(e.custo||0)*3,0)+(cs.emb||0)*2;
+      const f=(tc+tn)>0?tc/(tc+tn):0;tabCo+=q*pu*f;tabNt+=q*pu*(1-f);}
+    else if(l.k==='cone'){const pu=prConeN();l.pu=pu;sub+=q*pu;tabCo+=q*pu;conesTot+=q;}
+    else if(l.k==='cookie'){const pr=prodById(l.id);if(!pr)return;const pu=pr.preco||0;l.pu=pu;sub+=q*pu;tabCk+=q*pu;cvCk+=q*calcProd(pr).cv;ckMap[pr.id]=(ckMap[pr.id]||0)+q;}
+  });
+  const ds=Math.min(100,Math.max(0,desc||0));const rec=sub*(1-ds/100);const den=tabCo+tabCk+tabNt;
+  const fatCk=den>0?rec*tabCk/den:0,fatNt=den>0?rec*tabNt/den:0;
+  const chocs=Object.entries(chocMap).map(([id,q])=>({id:+id,nome:(chocById(+id)||{}).nome||'Chocottone',q}));
+  const cookies=Object.entries(ckMap).map(([id,q])=>({id:+id,nome:(prodById(+id)||{}).nome||'Cookie',q}));
+  const cv=conesTot*S.config.custoVariavel+cvNt+cvCk;
+  return {sub,desc:ds,rec,conesTot,cvNt,cvCk,cv,fatCk,fatNt,chocs,choc:chocs.reduce((a,c)=>a+c.q,0),cookies,ck:cookies.reduce((a,c)=>a+c.q,0),ckCesta,extras};
+}
+const ntReceber=p=>p.tipo!=='natal'?0:(p.quitado?0:Math.max(0,tP(p)-(p.sinal||0)));
+const ntAberta=p=>p.status!=='entregue'&&p.status!=='cancelado';
+function ntBadge(){const el=document.getElementById('nb-nt');if(!el)return;const n=S.pedidos.filter(p=>p.tipo==='natal'&&ntAberta(p)).length;el.textContent=n;el.style.display=n&&S.config.natalOn!==false?'inline-flex':'none';}
+
+// ── modal ──
+let NT={id:null,lines:[]};
+function abrirNatal(id=null){
+  const p=id?S.pedidos.find(x=>x.id===id):null;
+  NT={id,lines:p?(p.linhas||[]).map(l=>({...l})):[{k:'choco',id:(S.chocos[0]||{}).id,q:1}]};
+  document.getElementById('nt-t').textContent=p?'Editar encomenda':'Nova encomenda de Natal';
+  document.getElementById('nt-nm').value=p?p.nome:'';
+  document.getElementById('nt-tel').value=p?p.tel||'':'';
+  document.getElementById('nt-de').value=p?p.dataEntrega||'':'';
+  document.getElementById('nt-st').value=p?p.status||'pendente':'pendente';
+  document.getElementById('nt-ds').value=p?p.desconto||0:0;
+  document.getElementById('nt-sn').value=p?p.sinal||0:0;
+  document.getElementById('nt-qt').checked=p?!!p.quitado:false;
+  document.getElementById('nt-ob').value=p?p.obs||'':'';
+  rNtLines();cNatal();
+  document.getElementById('ov-natal').classList.add('open');
+}
+function ntAdd(k){
+  const l={k,q:1};
+  if(k==='choco')l.id=(S.chocos[0]||{}).id;
+  if(k==='cesta'){l.id=(S.cestasNatal[0]||{}).id;l.sab=(S.chocos[0]||{}).id;}
+  if(k==='cookie')l.id=(S.produtos[0]||{}).id;
+  NT.lines.push(l);rNtLines();cNatal();
+}
+function rNtLines(){
+  const chOpt=sel=>S.chocos.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.nome)}</option>`).join('');
+  const box=document.getElementById('nt-lines');
+  if(!NT.lines.length){box.innerHTML='<p class="ts" style="padding:8px 0">Adicione os itens com os botões abaixo.</p>';return;}
+  box.innerHTML=NT.lines.map((l,ix)=>{
+    let a='',b='';
+    if(l.k==='choco'){a=`<label>Item</label><div style="font-weight:600;font-size:13px;padding:9px 0">🎂 Chocottone</div>`;b=`<label>Sabor</label><select onchange="ntUp(${ix},'id',this.value)">${chOpt(l.id)}</select>`;}
+    else if(l.k==='cesta'){a=`<label>Cesta</label><select onchange="ntUp(${ix},'id',this.value)">${S.cestasNatal.map(c=>`<option value="${c.id}" ${c.id===l.id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>`;b=`<label>Sabor do chocottone</label><select onchange="ntUp(${ix},'sab',this.value)">${chOpt(l.sab)}</select>`;}
+    else if(l.k==='cone'){a=`<label>Item</label><div style="font-weight:600;font-size:13px;padding:9px 0">🍦 Cone avulso</div>`;b=`<label>&nbsp;</label><div class="ts" style="padding:9px 0">sabores nas observações</div>`;}
+    else if(l.k==='cookie'){a=`<label>Item</label><div style="font-weight:600;font-size:13px;padding:9px 0">🍪 Cookie</div>`;b=`<label>Sabor</label><select onchange="ntUp(${ix},'id',this.value)">${S.produtos.map(c=>`<option value="${c.id}" ${c.id===l.id?'selected':''}>${esc(nomeCurto(c.nome))}</option>`).join('')}</select>`;}
+    return `<div class="nl-row"><div>${a}</div><div>${b}</div><div><label>Qtd.</label><input type="number" min="1" inputmode="numeric" value="${l.q}" oninput="ntUp(${ix},'q',this.value)"></div><button class="xbtn" type="button" onclick="NT.lines.splice(${ix},1);rNtLines();cNatal()">✕</button><div class="nl-pr" id="ntp-${ix}"></div></div>`;
+  }).join('');
+}
+function ntUp(ix,k,v){const l=NT.lines[ix];if(!l)return;l[k]=k==='q'?Math.max(0,parseInt(v)||0):parseInt(v,10);cNatal();}
+function cNatal(){
+  const k=ntCalc(NT.lines,parseFloat(document.getElementById('nt-ds').value)||0);
+  NT.lines.forEach((l,ix)=>{const e=document.getElementById('ntp-'+ix);if(e)e.textContent=l.pu!=null?`${l.q||0} × ${fmt(l.pu)} = ${fmt((l.q||0)*l.pu)}`:'';});
+  const qt=document.getElementById('nt-qt').checked;const sn=parseFloat(document.getElementById('nt-sn').value)||0;
+  const receb=qt?k.rec:Math.min(sn,k.rec);const luc=k.rec-k.cv;const cmv=k.rec>0?k.cv/k.rec*100:null;
+  document.getElementById('nt-res').innerHTML=`
+    <div class="lr sub" style="padding-left:0"><span>Itens</span><span>${itensTxt({choc:k.choc,qtd:k.conesTot,ck:k.ck})}${k.ckCesta?` + ${k.ckCesta} cookies nas cestas`:''}</span></div>
+    <div class="lr"><span>Subtotal</span><span>${fmt(k.sub)}</span></div>
+    ${k.desc?`<div class="lr sub"><span>(−) Desconto ${k.desc}%</span><span style="color:var(--re)">${fmt(k.sub-k.rec)}</span></div>`:''}
+    <div class="lr" style="font-weight:700"><span>Total</span><span style="color:var(--bl)">${fmt(k.rec)}</span></div>
+    <div class="lr sub"><span>(−) Custo (CMV)${cmv!=null?' · '+cmv.toFixed(1).replace('.',',')+'%':''}</span><span style="color:var(--re)">${fmt(k.cv)}</span></div>
+    <div class="lr sub"><span>Recebido · a receber</span><span>${fmt(receb)} · <b style="color:var(--am)">${fmt(k.rec-receb)}</b></span></div>
+    <div class="lr tot"><span>Lucro bruto</span><span style="color:${luc>=0?'var(--gr)':'var(--re)'}">${fmt(luc)}</span></div>`;
+}
+function ntSinal(){const k=ntCalc(NT.lines,parseFloat(document.getElementById('nt-ds').value)||0);document.getElementById('nt-sn').value=(Math.round(k.rec*50)/100).toFixed(2);cNatal();}
+function salvarNatal(){
+  const nm=document.getElementById('nt-nm').value.trim();if(!nm){toast('Informe o cliente');return}
+  const lines=NT.lines.filter(l=>(parseInt(l.q)||0)>0);if(!lines.length){toast('Adicione pelo menos um item');return}
+  const k=ntCalc(lines,parseFloat(document.getElementById('nt-ds').value)||0);
+  const de=document.getElementById('nt-de').value||null;
+  const r2=v=>Math.round(v*100)/100;
+  const linhas=lines.map(l=>({k:l.k,id:l.id,sab:l.sab,q:parseInt(l.q)||0,pu:r2(l.pu||0),
+    nome:l.k==='choco'?'Chocottone '+((chocById(l.id)||{}).nome||''):l.k==='cesta'?((cestaNById(l.id)||{}).nome||'Cesta')+' · '+((chocById(l.sab)||{}).nome||''):l.k==='cone'?'Cone avulso':((prodById(l.id)||{}).nome||'Cookie')}));
+  const o={tipo:'natal',clienteId:null,nome:nm,tel:document.getElementById('nt-tel').value.trim(),qtd:k.conesTot,preco:prConeN(),desconto:k.desc,subtotal:r2(k.sub),total:r2(k.rec),
+    entrega:0,entregaIG:0,status:document.getElementById('nt-st').value,dataEntrega:de,dataProducao:de,
+    ck:k.ck,cookies:k.cookies,combos:[],choc:k.choc,chocs:k.chocs,ckCesta:k.ckCesta,extrasN:k.extras,linhas,
+    cvX:r2(k.cvNt+k.cvCk),cvCk:r2(k.cvCk),cvNt:r2(k.cvNt),fatCk:r2(k.fatCk),fatNt:r2(k.fatNt),
+    sinal:parseFloat(document.getElementById('nt-sn').value)||0,quitado:document.getElementById('nt-qt').checked,obs:document.getElementById('nt-ob').value.trim()};
+  if(NT.id){const p=S.pedidos.find(x=>x.id===NT.id);if(p)Object.assign(p,o);}
+  else{const dp=today();S.pedidos.push({id:uid(),ts:Date.now(),dataPedido:dp,mes:new Date(dp+'T00:00:00').getMonth(),...o});}
+  svS();document.getElementById('ov-natal').classList.remove('open');rNatal();rDash();rOp();atualizarBadges();ntBadge();toast('Encomenda salva! ✓');
+}
+
+// ── tela: encomendas ──
+let NTF='';
+function ntFiltro(f){NTF=f;document.querySelectorAll('#nt-seg .btn').forEach(b=>b.classList.toggle('on',b.dataset.f===f));rNatal();}
+function rNatal(){
+  if(!document.getElementById('nt-list'))return;
+  const at=S.pedidos.filter(p=>p.tipo==='natal'&&p.status!=='cancelado');
+  const fat=at.reduce((a,p)=>a+tP(p),0),luc=at.reduce((a,p)=>a+lucBruto(p),0),arec=at.reduce((a,p)=>a+ntReceber(p),0),ch=at.reduce((a,p)=>a+(p.choc||0),0);
+  document.getElementById('nt-kp').innerHTML=[[fmtN(at.length),'Encomendas · '+fmtN(ch)+' chocottones'],[fmt(fat),'Faturamento'],[fmt(luc),'Lucro bruto'+(fat>0?' ('+Math.round(luc/fat*100)+'%)':'')],[fmt(fat-arec),'Recebido · falta '+fmt(arec)]].map(([v,l])=>`<div><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  let L=S.pedidos.filter(p=>p.tipo==='natal');
+  if(NTF==='')L=L.filter(ntAberta);else if(NTF==='rec')L=L.filter(p=>p.status!=='cancelado'&&ntReceber(p)>0.009);else if(NTF==='ent')L=L.filter(p=>p.status==='entregue');
+  L.sort((a,b)=>(a.dataEntrega||'9')<(b.dataEntrega||'9')?-1:1);
+  document.getElementById('nt-list').innerHTML=L.length?L.map(p=>{const st=ST[p.status||'pendente'];const atr=ntAberta(p)&&p.dataEntrega&&isPast(p.dataEntrega);const rc=ntReceber(p);const tel=(p.tel||'').replace(/\D/g,'');const lb=lucBruto(p);
+    return `<div class="li" ${atr?'style="border-color:var(--re);border-width:1.5px"':''}>
+      <div class="li-h"><div><div class="li-nm">${esc(p.nome)}${atr?' <span class="tag-atr">ATRASADA</span>':''}</div><div class="ts">Entrega ${dtDisp(p.dataEntrega)} · ${itensTag(p)}</div></div><span class="badge ${st.cls}">${st.lb}</span></div>
+      <div class="li-sb">${(p.linhas||[]).map(l=>l.q+'× '+esc(l.nome)).join(' · ')}</div>
+      ${p.desconto>0?`<div class="li-r"><span class="lbl">Desconto</span><span class="val" style="color:var(--re)">${p.desconto}%</span></div>`:''}
+      <div class="li-r"><span class="lbl">Total</span><span class="val" style="font-weight:700">${fmt(tP(p))}</span></div>
+      <div class="li-r"><span class="lbl">Recebido</span><span class="val" style="color:var(--gr)">${fmt(tP(p)-rc)}</span></div>
+      ${rc>0.009?`<div class="li-r"><span class="lbl">A receber</span><span class="val" style="color:var(--am);font-weight:700">${fmt(rc)}</span></div>`:''}
+      <div class="li-r"><span class="lbl">Lucro bruto</span><span class="val" style="color:${lb>=0?'var(--gr)':'var(--re)'}">${fmt(lb)}</span></div>
+      ${p.obs?`<div class="li-sb" style="margin-top:6px">📝 ${esc(p.obs)}</div>`:''}
+      <div class="li-acts">${tel?`<a class="btn bsm" style="flex:1;text-decoration:none" href="https://wa.me/55${tel}" target="_blank">📱 WhatsApp</a>`:''}<button class="btn bsm" style="flex:1" onclick="abrirNatal(${p.id})">Editar</button><button class="btn bsm" style="flex:1" onclick="abrirStatus(${p.id})">↺ Status</button><button class="btn bsm bex" style="flex:1" onclick="dP(${p.id})">Excluir</button></div>
+    </div>`;}).join(''):'<div class="empty"><div class="ico">🎄</div><p>Nenhuma encomenda aqui</p></div>';
+  rCestasN();
+}
+// ── cestas ──
+function rCestasN(){
+  const el=document.getElementById('cs-list');if(!el)return;
+  const sab=S.chocos[0];
+  el.innerHTML=S.cestasNatal.map(c=>{const cv=cestaCusto(c,sab)+(c.cones||0)*S.config.custoVariavel;const pr=cestaPreco(c,sab);const cmv=pr>0?cv/pr*100:null;
+    return `<div class="card" id="csn-${c.id}" style="border-left:4px solid #B91C1C">
+    <div class="ch"><span class="ct">🧺 ${esc(c.nome)}</span><button class="btn bsm bex" onclick="delCestaN(${c.id})">Excluir</button></div>
+    <div class="fr2"><div class="fg"><label>Nome</label><input type="text" value="${esc(c.nome)}" onchange="upCN(${c.id},'nome',this.value)"></div>
+    <div class="fg"><label>Preço com chocottone ${esc(sab?sab.nome:'')} (R$)</label><input type="number" step="0.01" value="${c.preco||''}" onchange="upCN(${c.id},'preco',this.value)"></div></div>
+    <div class="fr2"><div class="fg"><label>Cones</label><input type="number" min="0" value="${c.cones||0}" onchange="upCN(${c.id},'cones',this.value)"></div>
+    <div class="fg"><label>Cookies</label><input type="number" min="0" value="${c.cookies||0}" onchange="upCN(${c.id},'cookies',this.value)"></div></div>
+    <div class="fr2"><div class="fg"><label>Embalagem / sacola da cesta (R$)</label><input type="number" step="0.01" value="${c.emb||''}" onchange="upCN(${c.id},'emb',this.value)"></div>
+    <div class="fg"><label>Extras (nome = custo)</label><input type="text" value="${esc((c.extras||[]).map(e=>e.nome+'='+String(e.custo).replace('.',',')).join('; '))}" placeholder="Drágeas=4; Mini chocolates=3" onchange="upCNx(${c.id},this.value)"></div></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);margin-bottom:8px"><input type="checkbox" ${c.caixa?'checked':''} onchange="upCN(${c.id},'caixa',this.checked)" style="width:18px;height:18px;min-height:0;accent-color:#B91C1C"> O chocottone vai com a caixa própria dentro da cesta</label>
+    <div class="ts">${S.chocos.map(s=>{const p2=cestaPreco(c,s),c2=cestaCusto(c,s)+(c.cones||0)*S.config.custoVariavel;return `<b>${esc(s.nome)}</b>: ${fmt(p2)} · custo ${fmt(c2)} · CMV ${p2>0?(c2/p2*100).toFixed(1).replace('.',','):'—'}% · lucro ${fmt(p2-c2)}`}).join('<br>')}</div>
+  </div>`;}).join('')||'<p class="ts">Nenhuma cesta.</p>';
+}
+function upCN(id,k,v){const c=cestaNById(id);if(!c)return;c[k]=k==='nome'?v:k==='caixa'?!!v:(k==='cones'||k==='cookies'?Math.max(0,parseInt(v)||0):(parseFloat(v)||0));svS();rCestasN();}
+function upCNx(id,v){const c=cestaNById(id);if(!c)return;c.extras=String(v).split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const [n,cu]=x.split('=');return {nome:(n||'').trim(),custo:parseFloat(String(cu||'0').replace(',','.'))||0};}).filter(e=>e.nome);svS();rCestasN();}
+function addCestaN(){const id=uid();S.cestasNatal.push({id,nome:'Nova cesta',preco:0,cones:0,cookies:0,extras:[],emb:0,caixa:true});svS();rCestasN();document.getElementById('csn-'+id)?.scrollIntoView({behavior:'smooth'});}
+function delCestaN(id){const c=cestaNById(id);if(!confirm(`Excluir a cesta "${c?c.nome:''}"? Encomendas antigas não mudam.`))return;S._deletedIds=Array.from(new Set([...(S._deletedIds||[]),id]));S.cestasNatal=S.cestasNatal.filter(x=>x.id!==id);svS();rCestasN();}
+
+// ── tela: chocottones ──
+function rChocos(){
+  if(!document.getElementById('ch-list'))return;
+  // produção por dia
+  const ab=S.pedidos.filter(p=>p.tipo==='natal'&&ntAberta(p));
+  const ds={};ab.forEach(p=>{const d=p.dataEntrega||'sem data';(ds[d]=ds[d]||[]).push(p)});
+  const somar=L=>{const t={ch:{},co:0,ck:{},ckc:0,ex:{}};L.forEach(p=>{(p.chocs||[]).forEach(c=>t.ch[c.nome]=(t.ch[c.nome]||0)+c.q);t.co+=p.qtd||0;(p.cookies||[]).forEach(c=>t.ck[c.nome]=(t.ck[c.nome]||0)+c.q);t.ckc+=p.ckCesta||0;Object.entries(p.extrasN||{}).forEach(([n,q])=>t.ex[n]=(t.ex[n]||0)+q)});return t;};
+  const linha=t=>{const pt=[];Object.entries(t.ch).forEach(([n,q])=>pt.push(`<span class="tg tg-ch">🎂 ${q} ${esc(n)}</span>`));if(t.co)pt.push(`<span class="tg tg-co">🍦 ${t.co} cones</span>`);Object.entries(t.ck).forEach(([n,q])=>pt.push(`<span class="tg tg-ck">🍪 ${q} ${esc(nomeCurto(n))}</span>`));if(t.ckc)pt.push(`<span class="tg tg-ck">🍪 ${t.ckc} das cestas</span>`);Object.entries(t.ex).forEach(([n,q])=>pt.push(`<span class="tg" style="background:var(--s2)">${q} ${esc(n)}</span>`));return pt.join(' ')||'—';};
+  const ks=Object.keys(ds).sort();const tot=somar(ab);
+  document.getElementById('ch-prod').innerHTML=ks.length?`<div style="background:#FEE2E2;border-radius:10px;padding:10px 12px;margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:#7F1D1D;margin-bottom:6px">TOTAL EM ABERTO</div>${linha(tot)}</div>`+ks.map(d=>{const t=somar(ds[d]);return `<div class="agenda-dia"><div class="agenda-hdr"><span>${d==='sem data'?'Sem data':dtDisp(d)} ${d===today()?'<span class="tag-hoje">HOJE</span>':d<today()&&d!=='sem data'?'<span class="tag-atr">ATRASADO</span>':''}</span><span class="ts">${ds[d].length} encomenda(s)</span></div><div style="padding:8px 14px">${linha(t)}<div class="ts" style="margin-top:6px">${ds[d].map(p=>esc(p.nome)).join(', ')}</div></div></div>`}).join(''):'<div class="empty"><p>Nenhuma encomenda em aberto.</p></div>';
+  // vendidos por sabor
+  const vend={};S.pedidos.filter(p=>p.tipo==='natal'&&p.status!=='cancelado').forEach(p=>(p.chocs||[]).forEach(c=>vend[c.nome]=(vend[c.nome]||0)+c.q));
+  const vr=Object.entries(vend).sort((a,b)=>b[1]-a[1]);
+  document.getElementById('ch-res').innerHTML=vr.length?`<table class="ptb"><tr><th>Sabor</th><th class="n">Vendidos</th><th class="n">Custo un.</th><th class="n">Preço</th></tr>${vr.map(([n,q])=>{const c=S.chocos.find(x=>x.nome===n);return `<tr><td>${esc(n)}</td><td class="n" style="font-weight:700">${fmtN(q)}</td><td class="n">${c?fmt(chocCv(c)):'—'}</td><td class="n">${c?fmt(c.preco):'—'}</td></tr>`}).join('')}<tr><td><b>Total</b></td><td class="n"><b>${fmtN(vr.reduce((a,x)=>a+x[1],0))}</b></td><td></td><td></td></tr></table><p class="ts" style="margin-top:6px">Inclui os chocottones de dentro das cestas.</p>`:'<p class="ts">Nenhum chocottone vendido ainda.</p>';
+  // ingredientes usados
+  const usados=new Set();S.chocos.forEach(c=>(c.itens||[]).forEach(it=>usados.add(it.ing)));
+  const ings=S.ingredientes.filter(i=>usados.has(i.id)||i._ch);
+  document.getElementById('ch-ing').innerHTML=ings.map(i=>`<div class="ing-row"><div class="ing-nm"><label>Ingrediente</label><input type="text" value="${esc(i.nome)}" onchange="upIngC(${i.id},'nome',this.value)"></div><div><label>Preço pago (R$)</label><input type="number" step="0.01" inputmode="decimal" value="${i.preco||''}" onchange="upIngC(${i.id},'preco',this.value)"></div><div><label>Qtd. embalagem</label><input type="number" step="any" value="${i.qtdEmb||''}" onchange="upIngC(${i.id},'qtdEmb',this.value)"></div><div><label>Unid.</label><select onchange="upIngC(${i.id},'un',this.value)">${['g','ml','un'].map(u=>`<option ${i.un===u?'selected':''}>${u}</option>`).join('')}</select></div><span></span><div class="ing-cg">${i.preco>0?`${fmt(custoG(i)*(i.un==='un'?1:100))} por ${i.un==='un'?'unidade':'100'+i.un}`:'<span style="color:var(--am);font-weight:600">⚠️ preencha o preço pago</span>'}</div></div>`).join('')||'<p class="ts">Nenhum ingrediente.</p>';
+  // sabores
+  const opts=sel=>S.ingredientes.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.nome)}</option>`).join('');
+  document.getElementById('ch-list').innerHTML=S.chocos.map(c=>{const r=calcProd(c);const meta=S.config.cmvMeta||25;const cls=r.cmvPct==null?'':r.cmvPct<=meta?'ok':r.cmvPct<=meta+10?'warn':'bad';
+    const sem=(c.itens||[]).filter(it=>{const i=ingById(it.ing);return !i||!(i.preco>0)}).map(it=>(ingById(it.ing)||{}).nome||'?');
+    return `<div class="card" id="chc-${c.id}" style="border-left:4px solid #B91C1C">
+      <div class="ch"><span class="ct">🎂 ${esc(c.nome)}</span><button class="btn bsm bex" onclick="delChoco(${c.id})">Excluir</button></div>
+      <div class="fr2"><div class="fg"><label>Sabor</label><input type="text" value="${esc(c.nome)}" onchange="upCh(${c.id},'nome',this.value,1)"></div>
+      <div class="fg"><label>Preço de venda (R$)</label><input type="number" step="0.01" value="${c.preco||''}" onchange="upCh(${c.id},'preco',this.value,1)"></div></div>
+      <div style="font-size:11px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 8px">Receita de 1 chocottone</div>
+      ${(c.itens||[]).map((it,ix)=>{const i=ingById(it.ing);return `<div class="rc-row"><div><label>Ingrediente</label><select onchange="upChI(${c.id},${ix},'ing',this.value)">${i?'':'<option selected>— escolha —</option>'}${opts(it.ing)}</select></div><div><label>Qtd. (${i?i.un:'g'})</label><input type="number" step="any" value="${it.q||''}" onchange="upChI(${c.id},${ix},'q',this.value)"></div><div class="rc-cost">${fmt((it.q||0)*custoG(i))}</div><button class="xbtn" onclick="delChI(${c.id},${ix})">✕</button></div>`}).join('')}
+      <button class="btn bsm bou" onclick="addChI(${c.id})">+ Ingrediente na receita</button>
+      <div class="fr2" style="margin-top:12px"><div class="fg"><label>Caixa / embalagem (R$)</label><input type="number" step="0.01" value="${c.emb??''}" onchange="upCh(${c.id},'emb',this.value,1)"></div>
+      <div class="fg"><label>Sacola (R$) — só no avulso</label><input type="number" step="0.01" value="${c.ades??''}" onchange="upCh(${c.id},'ades',this.value,1)"></div></div>
+      <div class="pr-res">
+        <div class="lr sub" style="padding-left:0"><span>Ingredientes</span><span>${fmt(r.ingUn)}</span></div>
+        <div class="lr sub" style="padding-left:0"><span>+ Caixa e sacola</span><span>${fmt((c.emb||0)+(c.ades||0))}</span></div>
+        <div class="lr" style="font-weight:700;border-top:1px solid var(--b);margin-top:4px;padding-top:6px"><span>= Custo da mercadoria (CMV)</span><span>${fmt(r.cv)}</span></div>
+        <div class="pr-kpis"><div class="pr-k ${cls}"><div class="lb">CMV %</div><div class="vl">${r.cmvPct==null?'—':r.cmvPct.toFixed(1).replace('.',',')+'%'}</div></div><div class="pr-k"><div class="lb">Lucro bruto</div><div class="vl">${c.preco?fmt(r.lucBr):'—'}</div></div><div class="pr-k"><div class="lb">Preço p/ CMV ${meta}%</div><div class="vl">${fmt(r.sug)}</div></div></div>
+        ${sem.length?`<div class="pr-sug" style="background:var(--ambg);color:var(--amtx)">⚠️ Sem preço: <b>${sem.map(esc).join(', ')}</b> — o custo está incompleto. Preencha em "Preço dos ingredientes" acima.</div>`:''}
+      </div></div>`;}).join('')||'<p class="ts">Nenhum sabor.</p>';
+}
+function upIngC(id,k,v){const i=ingById(id);if(!i)return;i[k]=(k==='nome'||k==='un')?v:(parseFloat(v)||0);svS();rChocos();}
+function addIngC(){S.ingredientes.push({id:uid(),nome:'Novo ingrediente',preco:0,qtdEmb:1000,un:'g',_ch:true});svS();rChocos();}
+function upCh(id,k,v){const c=chocById(id);if(!c)return;c[k]=k==='nome'?v:(parseFloat(v)||0);svS();rChocos();}
+function upChI(id,ix,k,v){const c=chocById(id);if(!c||!c.itens[ix])return;c.itens[ix][k]=k==='ing'?parseInt(v,10):(parseFloat(v)||0);svS();rChocos();}
+function addChI(id){const c=chocById(id);if(!c||!S.ingredientes.length)return;c.itens.push({ing:S.ingredientes[0].id,q:0});svS();rChocos();}
+function delChI(id,ix){const c=chocById(id);c.itens.splice(ix,1);svS();rChocos();}
+function addChoco(){const id=uid();const b=S.chocos[0];S.chocos.push({id,nome:'Novo sabor',preco:0,rend:1,emb:b?b.emb:0,ades:b?b.ades:0,itens:b?b.itens.map(x=>({...x})):[]});svS();rChocos();document.getElementById('chc-'+id)?.scrollIntoView({behavior:'smooth'});}
+function delChoco(id){const c=chocById(id);if(!confirm(`Excluir o sabor "${c?c.nome:''}"? Encomendas antigas não mudam.`))return;S._deletedIds=Array.from(new Set([...(S._deletedIds||[]),id]));S.chocos=S.chocos.filter(x=>x.id!==id);svS();rChocos();}
 // ── NAV ──
 function go(pg){
   document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   document.getElementById('pg-'+pg).classList.add('active');
   document.querySelector(`.ni[data-p="${pg}"]`)?.classList.add('active');
-  const tt={dashboard:'Dashboard',operacional:'Operacional',pedidos:'Pedidos',instagram:'Instagram',clientes:'Clientes',repor:'Repor',mensal:'Controle Mensal',ranking:'Ranking',perdas:'Perdas',entregas:'Regiões de Entrega',config:'Configurações',produtos:'Produtos & Combos'};
+  const tt={dashboard:'Dashboard',operacional:'Operacional',pedidos:'Pedidos',instagram:'Instagram',clientes:'Clientes',repor:'Repor',mensal:'Controle Mensal',ranking:'Ranking',perdas:'Perdas',entregas:'Regiões de Entrega',config:'Configurações',produtos:'Produtos & Combos',natal:'Encomendas de Natal',chocos:'Chocottones'};
   document.getElementById('pt').textContent=tt[pg]||pg;
   cSB();
-  ({dashboard:rDash,operacional:rOp,pedidos:rPD,instagram:rIG,clientes:rCL,repor:rRP,mensal:rMensal,ranking:rRank,perdas:rPerdas,entregas:rEnt,config:rCfg,produtos:rProd}[pg]||Function)();
+  ({dashboard:rDash,operacional:rOp,pedidos:rPD,instagram:rIG,clientes:rCL,repor:rRP,mensal:rMensal,ranking:rRank,perdas:rPerdas,entregas:rEnt,config:rCfg,produtos:rProd,natal:rNatal,chocos:rChocos}[pg]||Function)();
 }
 function tSB(){document.getElementById('sb').classList.toggle('open');document.getElementById('obg').classList.toggle('open')}
 function cSB(){document.getElementById('sb').classList.remove('open');document.getElementById('obg').classList.remove('open')}
@@ -1523,7 +1834,7 @@ function salvarStatus(){
   const p=S.pedidos.find(x=>x.id===S.editStatusId);if(!p)return;
   p.status=document.getElementById('st-sel').value;
   p.dataEntrega=document.getElementById('st-de').value||p.dataEntrega;
-  svS();fM('status');rPD();rIG();rOp();rDash();atualizarBadges();toast('Status atualizado! ✓');
+  svS();fM('status');rPD();rIG();rOp();rDash();atualizarBadges();if(typeof rNatal==='function'){rNatal();rChocos();}toast('Status atualizado! ✓');
 }
 function editarCombos(){
   const cu=cUnit();
@@ -1546,7 +1857,7 @@ function savCombos(){
 }
 function abrirDetalhe(tipo,mes){
   const pm=S.pedidos.filter(p=>p.mes===mes&&p.tipo===tipo);
-  const tp=tipo==='revenda'?'🏪 Revendas':'📸 Instagram/Direto';
+  const tp=tipo==='revenda'?'🏪 Revendas':tipo==='natal'?'🎄 Natal':'📸 Instagram/Direto';
   document.getElementById('det-title').textContent=`${tp} — ${MF[mes]}`;
   const fat=pm.reduce((a,p)=>a+tP(p),0);const liq=pm.reduce((a,p)=>a+lucLiq(p),0);
   document.getElementById('det-body').innerHTML=`
@@ -1602,7 +1913,7 @@ function sP(){
   S.pedidos.push(ped);
   svS();fM('pedido');S.pdTipo==='revenda'?rPD():rIG();rDash();rOp();atualizarBadges();toast('Pedido salvo! ✓');
 }
-function dP(id){if(!confirm('Excluir este pedido?'))return;S._deletedIds=Array.from(new Set([...(S._deletedIds||[]),id]));S.pedidos=S.pedidos.filter(p=>p.id!==id);svS();rPD();rIG();rDash();rOp();toast('Pedido excluído')}
+function dP(id){if(!confirm('Excluir este pedido?'))return;S._deletedIds=Array.from(new Set([...(S._deletedIds||[]),id]));S.pedidos=S.pedidos.filter(p=>p.id!==id);svS();rPD();rIG();rDash();rOp();if(typeof rNatal==='function'){rNatal();rChocos();}toast('Pedido excluído')}
 function saCl(){
   const nm=document.getElementById('cl-n').value.trim();if(!nm){toast('Informe o nome');return}
   const obj={nome:nm,tel:document.getElementById('cl-t').value.trim(),end:document.getElementById('cl-e').value.trim(),regiao:document.getElementById('cl-r').value,feriasAte:document.getElementById('cl-f').value||null};
@@ -1718,7 +2029,7 @@ function rDash(){
   const ckMes=pm.reduce((a,p)=>a+(p.ck||0),0);
   let ckLinha='';
   if((S.produtos||[]).length){
-    const ckBase=ckMes>0?pm.reduce((a,p)=>a+(p.cvX||0),0)/ckMes:S.produtos.reduce((a,p)=>a+calcProd(p).cv,0)/S.produtos.length;
+    const ckBase=ckMes>0?pm.reduce((a,p)=>a+cvCkP(p),0)/ckMes:S.produtos.reduce((a,p)=>a+calcProd(p).cv,0)/S.produtos.length;
     const ckOp=S.config.rateioTudo?cfUnit:0;
     ckLinha=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--ckbg);color:var(--cktx);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px"><span><b>🍪 Cookie médio${ckMes>0?' (vendidos no mês)':' (média dos sabores)'}:</b> ${fmt(ckBase)} mercadoria + ${fmt(ckOp)} operacional</span><b style="font-size:15px">= ${fmt(ckBase+ckOp)}</b></div>`;
   }
@@ -1768,8 +2079,9 @@ function rDash(){
     if(!(S.produtos||[]).length){ckBox.innerHTML='';}else{
       const ckM=pm.reduce((a,p)=>a+(p.ck||0),0);
       const fatCk=pm.reduce((a,p)=>a+(p.fatCk||0),0);
-      const lbCk=fatCk-pm.reduce((a,p)=>a+(p.cvX||0),0);
-      const fatCo=fat-fatCk,lbCo=lb-lbCk;
+      const lbCk=fatCk-pm.reduce((a,p)=>a+cvCkP(p),0);
+      const fatNt=pm.reduce((a,p)=>a+(p.fatNt||0),0),lbNt=fatNt-pm.reduce((a,p)=>a+(p.cvNt||0),0);
+      const fatCo=fat-fatCk-fatNt,lbCo=lb-lbCk-lbNt;
       const pct=v=>fat>0?Math.round(v/fat*100)+'%':'—';
       const sab={};pm.forEach(p=>(p.cookies||[]).forEach(c=>{sab[c.nome]=(sab[c.nome]||0)+c.q;}));
       const sr=Object.entries(sab).sort((a,b)=>b[1]-a[1]);const mxS=sr[0]?sr[0][1]:1;
@@ -1781,6 +2093,7 @@ function rDash(){
           <div>Lucro bruto</div><div class="n" style="color:var(--gr)">${fmt(lbCo)}</div><div class="n" style="color:var(--gr)">${fmt(lbCk)}</div>
           <div style="border-bottom:none">% do faturamento</div><div class="n" style="border-bottom:none">${pct(fatCo)}</div><div class="n" style="border-bottom:none">${pct(fatCk)}</div>
         </div>
+        ${fatNt>0?`<div style="display:flex;justify-content:space-between;gap:8px;background:#FEE2E2;color:#7F1D1D;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:12px"><span><b>🎄 Natal</b> (chocottones e cestas, sem os cones e cookies): ${fmtN(pm.reduce((a,p)=>a+(p.choc||0),0))} chocottones · faturamento ${fmt(fatNt)}</span><b>lucro bruto ${fmt(lbNt)}</b></div>`:''}
         ${barraMetaCk(ckM)}
         ${sr.length?`<div style="font-size:12px;font-weight:700;color:var(--t2);margin:14px 0 4px">Sabores de cookie mais vendidos</div>`+sr.map(([nm,v],i)=>`<div class="ri"><div class="rn ${['r1','r2','r3'][i]||'r0'}">${i+1}</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${esc(nm)}</div><div class="prog" style="margin-top:5px"><div class="pf pf-ck" style="width:${Math.round(v/mxS*100)}%"></div></div></div><div class="ck-c" style="font-size:13px;font-weight:700;margin-left:8px">${fmtN(v)}</div></div>`).join(''):`<p class="ts" style="margin-top:10px">Nenhum cookie vendido em ${MF[mes]} ainda. Lance pelo pedido Instagram / Direto.</p>`}
       </div>`;
@@ -2105,7 +2418,7 @@ function rMBody(){
       <div class="mc"><div class="lb">Cones Vendidos</div><div class="vl">${fmtN(cones)}</div></div>
       <div class="mc"><div class="lb">Custo Entregas</div><div class="vl">${fmt(ent)}</div></div>
       <div class="mc"><div class="lb">🍪 Cookies Vendidos</div><div class="vl">${fmtN(pm.reduce((a,p)=>a+(p.ck||0),0))}</div><div class="sb">${fmt(pm.reduce((a,p)=>a+(p.fatCk||0),0))} faturados</div></div>
-      <div class="mc"><div class="lb">🍪 Lucro Bruto Cookies</div><div class="vl" style="color:var(--gr)">${fmt(pm.reduce((a,p)=>a+(p.fatCk||0)-(p.cvX||0),0))}</div><div class="sb">sem rateio do fixo</div></div>
+      <div class="mc"><div class="lb">🍪 Lucro Bruto Cookies</div><div class="vl" style="color:var(--gr)">${fmt(pm.reduce((a,p)=>a+(p.fatCk||0)-cvCkP(p),0))}</div><div class="sb">sem rateio do fixo</div></div>
     </div>
     ${ll<0||llExp?`<div class="alert ${ll<0?'bad':'warn'}" style="margin-bottom:14px"><div class="alert-ico">${ll<0?'🔴':'⚠️'}</div><div class="alert-txt"><strong>${ll<0?'Por que o lucro está negativo?':'Margem baixa'}</strong><span>${llExp}</span></div></div>`:''}
     ${projAlert}
@@ -2121,6 +2434,7 @@ function rMBody(){
         <div style="display:flex;justify-content:space-between;margin-bottom:5px;align-items:center"><span style="font-weight:600">📸 Instagram (${pm.filter(p=>p.tipo==='direta').length} pedidos) →</span><span class="badge bpk">Ver detalhes</span></div>
         <div style="display:flex;justify-content:space-between;font-size:13px"><span class="ts">Fat: ${fmt(dF)}</span><span style="font-weight:600;color:${llD>=0?'var(--gr)':'var(--re)'}">Lucro liq: ${fmt(llD)}</span></div>
       </div>
+      ${pm.some(p=>p.tipo==='natal')?(()=>{const L=pm.filter(p=>p.tipo==='natal');const f=L.reduce((a,p)=>a+tP(p),0),l=L.reduce((a,p)=>a+lucLiq(p),0);return `<div class="clickable-row" style="padding:10px 0;border-top:1px solid var(--b)" onclick="abrirDetalhe('natal',${mes})"><div style="display:flex;justify-content:space-between;margin-bottom:5px;align-items:center"><span style="font-weight:600;color:#B91C1C">🎄 Natal (${L.length} encomendas) →</span><span class="badge" style="background:#FEE2E2;color:#991B1B">Ver detalhes</span></div><div style="display:flex;justify-content:space-between;font-size:13px"><span class="ts">Fat: ${fmt(f)}</span><span style="font-weight:600;color:${l>=0?'var(--gr)':'var(--re)'}">Lucro liq: ${fmt(l)}</span></div></div>`})():''}
     </div>
     <div class="card"><div class="ch"><span class="ct">Pedidos — ${MF[mes]}</span></div>${pm.length?pm.map(p=>{const l=lucLiq(p);const st=ST[p.status||'pendente'];return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)"><div style="min-width:0;flex:1"><div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nome}</div><div class="ts">${dtDisp(p.dataPedido)} · ${itensTag(p)} · <span class="badge ${st.cls}" style="font-size:10px">${st.lb}</span></div></div><div style="text-align:right;margin-left:10px;flex-shrink:0"><div style="font-weight:600">${fmt(tP(p))}</div><div style="font-size:12px;font-weight:600;color:${l>=0?'var(--gr)':'var(--re)'}">${fmt(l)}</div></div></div>`;}).join(''):'<div class="empty"><p>Sem pedidos em '+MF[mes]+'</p></div>'}</div>`;
 }
@@ -2173,6 +2487,7 @@ function rCfg(){
   document.getElementById('cc-mt').value=S.config.meta;
   document.getElementById('cc-mc').value=S.config.metaCones||2000;
   document.getElementById('cc-mk').value=S.config.metaCookies||'';
+  document.getElementById('cc-natal').checked=S.config.natalOn!==false;
   cfPrv();
 }
 
@@ -2203,8 +2518,8 @@ async function carregarFrase(){
 
 // ── EXPORT ──
 function exportCSV(){
-  const rows=[['Tipo','Cliente','Data Pedido','Data Entrega','Status','Qtd','Preço Unit.','Total','Entrega','Custo Variável','Rateio Fixo','Lucro Bruto','Lucro Líquido','Cookies','Detalhe Cookies','Combos','Faturamento Cookies','Custo Cookies']];
-  S.pedidos.forEach(p=>rows.push([p.tipo,p.nome,p.dataPedido||'',p.dataEntrega||'',p.status||'',p.qtd,p.preco.toFixed(2),tP(p).toFixed(2),entP(p).toFixed(2),cvP(p).toFixed(2),cfP(p).toFixed(2),lucBruto(p).toFixed(2),lucLiq(p).toFixed(2),p.ck||0,(p.cookies||[]).map(c=>c.q+' '+c.nome).join(', '),(p.combos||[]).map(c=>c.n+'x '+c.nome).join(', '),(p.fatCk||0).toFixed(2),(p.cvX||0).toFixed(2)]));
+  const rows=[['Tipo','Cliente','Data Pedido','Data Entrega','Status','Qtd','Preço Unit.','Total','Entrega','Custo Variável','Rateio Fixo','Lucro Bruto','Lucro Líquido','Cookies','Detalhe Cookies','Combos','Faturamento Cookies','Custo Cookies','Chocottones','Detalhe Chocottones','Faturamento Natal','Custo Natal','Sinal','A Receber']];
+  S.pedidos.forEach(p=>rows.push([p.tipo,p.nome,p.dataPedido||'',p.dataEntrega||'',p.status||'',p.qtd,p.preco.toFixed(2),tP(p).toFixed(2),entP(p).toFixed(2),cvP(p).toFixed(2),cfP(p).toFixed(2),lucBruto(p).toFixed(2),lucLiq(p).toFixed(2),p.ck||0,(p.cookies||[]).map(c=>c.q+' '+c.nome).join(', '),(p.combos||[]).map(c=>c.n+'x '+c.nome).join(', '),(p.fatCk||0).toFixed(2),cvCkP(p).toFixed(2),p.choc||0,(p.chocs||[]).map(c=>c.q+' '+c.nome).join(', '),(p.fatNt||0).toFixed(2),(p.cvNt||0).toFixed(2),p.tipo==='natal'?(p.sinal||0).toFixed(2):'',p.tipo==='natal'?ntReceber(p).toFixed(2):'']));
   const csv=rows.map(r=>r.join(';')).join('\n');
   const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);a.download=(S.nome.label.replace(/\s/g,'_'))+'_v8.csv';a.click();
   toast('CSV exportado! ✓');
@@ -2233,7 +2548,7 @@ async function iniciar(){
     S.clientes=[];S.pedidos=[];
     seed();
   }
-  migCookiesV1();
+  migCookiesV1();seedNatal();apNatal();
   apNm();if(typeof carregarFrase==='function')carregarFrase();rDash();atualizarBadges();
 }
 let _fbTries=0;

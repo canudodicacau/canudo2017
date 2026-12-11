@@ -361,7 +361,7 @@ const SABORES_COOKIE = ['Tradicional','Black Duo','Kinder Bueno'];
 const CHOCO = [
   {nome:'Tradicional',    preco:89.90,  desc:'ganache de chocolate e nhá benta de Ninho'},
   {nome:'Ferrero Rocher', preco:99.90,  desc:'ganache e nhá benta, com castanhas e Ferrero Rocher por cima'},
-  {nome:'Kinder Bueno',   preco:109.90, desc:'recheio de Kinder Bueno e nhá benta, com Kinder por cima', estrela:true, img:'img/chocottone-kinder.jpg'}
+  {nome:'Kinder Bueno',   preco:109.90, desc:'recheio de Kinder Bueno e nhá benta, com Kinder por cima', estrela:true, img:'img/chocottone-kinder-recheio.jpg'}
 ];
 const chocoPreco = n => (CHOCO.find(c=>c.nome===n)||CHOCO[0]).preco;
 const chocoExtra = n => +(chocoPreco(n) - CHOCO[0].preco).toFixed(2);

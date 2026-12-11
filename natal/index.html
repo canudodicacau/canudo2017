@@ -50,6 +50,8 @@ section{padding:18px 16px 4px}
 .card.off{opacity:.55}
 .ph{height:150px;background:linear-gradient(135deg,var(--d3),var(--d1));display:flex;align-items:center;justify-content:center;font-size:54px;position:relative}
 .ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ph.foto{height:auto;aspect-ratio:4/3}
+.phcap{position:absolute;bottom:10px;left:10px;font-size:11px;font-weight:600;padding:4px 9px;border-radius:99px;background:rgba(24,9,4,.7);color:var(--cr1);z-index:2}
 .badge{position:absolute;top:10px;left:10px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--wh);z-index:2}
 .b-pronta{color:var(--green)}.b-encomenda{color:var(--amber)}.b-esgotado{color:var(--red2)}
 .hl{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--gold);color:var(--d1);z-index:2}
@@ -359,11 +361,23 @@ const SABORES_COOKIE = ['Tradicional','Black Duo','Kinder Bueno'];
 const CHOCO = [
   {nome:'Tradicional',    preco:89.90,  desc:'ganache de chocolate e nhá benta de Ninho'},
   {nome:'Ferrero Rocher', preco:99.90,  desc:'ganache e nhá benta, com castanhas e Ferrero Rocher por cima'},
-  {nome:'Kinder Bueno',   preco:109.90, desc:'recheio de Kinder Bueno e nhá benta, com Kinder por cima', estrela:true}
+  {nome:'Kinder Bueno',   preco:109.90, desc:'recheio de Kinder Bueno e nhá benta, com Kinder por cima', estrela:true, img:'img/chocottone-kinder.jpg'}
 ];
 const chocoPreco = n => (CHOCO.find(c=>c.nome===n)||CHOCO[0]).preco;
 const chocoExtra = n => +(chocoPreco(n) - CHOCO[0].preco).toFixed(2);
 const chocoLabel = c => c.nome + (c.estrela?' ⭐':'');
+// Foto do card: no chocottone, mostra a foto do sabor escolhido; se o sabor ainda não tem foto, mostra a de outro sabor com a legenda "Na foto: ..."
+function fotoDe(p, sel){
+  if(p.id==='chocottone'){
+    const c = CHOCO.find(x=>x.nome===sel);
+    if(c && c.img) return {img:c.img};
+    const o = CHOCO.find(x=>x.img);
+    if(o) return {img:o.img, cap:'Na foto: '+o.nome};
+  }
+  return {img:p.img};
+}
+const phInner = (p, sel) => { const f = fotoDe(p, sel); return f.img ? `<img src="${f.img}" alt="${p.nome}" loading="lazy">${f.cap?`<span class="phcap">${f.cap}</span>`:''}` : p.emoji; };
+const phCls = (p, sel) => 'ph' + (fotoDe(p, sel).img ? ' foto' : '');
 
 const PRODUTOS = [
   {id:'chocottone', nome:'Chocottone Recheado', emoji:'🎄', img:'',
@@ -458,7 +472,7 @@ function card(p){
   const chocoChips = p.sabores==='choco' ? `<p class="note" style="margin:0 0 6px;font-weight:600">Escolha o sabor:</p><div class="opts">${CHOCO.map(c=>`<button class="chip ${sab[p.id]===c.nome?'on':''}" data-sab="${p.id}" data-v="${c.nome}">${chocoLabel(c)}</button>`).join('')}</div>`
     : p.choco ? `<p class="note" style="margin:0 0 6px;font-weight:600">Sabor do chocottone:</p><div class="opts">${CHOCO.map((c,i)=>`<button class="chip ${sabC[p.id]===c.nome?'on':''}" data-csab="${p.id}" data-v="${c.nome}">${chocoLabel(c)}${i?' +'+brlX(chocoExtra(c.nome)).replace('R$ ','R$'):''}</button>`).join('')}</div>` : '';
   return `<div class="card ${off?'off':''}">
-    <div class="ph">${p.img?`<img src="${p.img}" alt="${p.nome}">`:p.emoji}
+    <div class="${phCls(p, sab[p.id])}" id="ph-${p.id}"><span class="phi">${phInner(p, sab[p.id])}</span>
       <span class="badge b-${p.status}">${STATUS_TXT[p.status]}</span>
       ${p.destaque?`<span class="hl">${p.destaque}</span>`:''}</div>
     <div class="cb">
@@ -495,7 +509,7 @@ function render(){
   $('#empLista').innerHTML = [...EMP_CHOCO(), ...VIS().filter(p=>p.cat==='cesta'), ...VIS().filter(p=>p.cat!=='cesta' && p.id!=='cookie' && p.id!=='chocottone')].map(p=>{
     const off = p.status==='esgotado';
     return `<div class="card ${off?'off':''}">
-      <div class="ph">${p.img?`<img src="${p.img}" alt="${p.nome}">`:p.emoji}
+      <div class="${phCls(p)}">${phInner(p)}
         <span class="badge b-${p.status}">${STATUS_TXT[p.status]}</span>
         ${p.destaque?`<span class="hl">${p.destaque}</span>`:''}</div>
       <div class="cb">
@@ -514,7 +528,7 @@ function render(){
 }
 function unit(p, s){ if(p.sabores==='choco') return chocoPreco(s); return p.preco + (p.sabores==='cookie' && s==='Kinder Bueno' ? EXTRA_KINDER : 0); }
 // na aba empresa, cada sabor de chocottone vira uma linha própria
-const EMP_CHOCO = () => { const b = PRODUTOS.find(p=>p.id==='chocottone'); return b.oculto ? [] : CHOCO.map((c,i)=>({...b, id:'chocottone-'+i, nome:'Chocottone '+c.nome, desc:c.desc.charAt(0).toUpperCase()+c.desc.slice(1)+'.', inclui:null, preco:c.preco, destaque:i===0?b.destaque:(c.estrela?'⭐ Queridinho':'')})); };
+const EMP_CHOCO = () => { const b = PRODUTOS.find(p=>p.id==='chocottone'); return b.oculto ? [] : CHOCO.map((c,i)=>({...b, id:'chocottone-'+i, nome:'Chocottone '+c.nome, desc:c.desc.charAt(0).toUpperCase()+c.desc.slice(1)+'.', img:c.img||'', inclui:null, preco:c.preco, destaque:i===0?b.destaque:(c.estrela?'⭐ Queridinho':'')})); };
 const empProd = id => PRODUTOS.find(x=>x.id===id) || EMP_CHOCO().find(x=>x.id===id);
 
 document.addEventListener('click', e => {
@@ -528,7 +542,7 @@ document.addEventListener('click', e => {
   if(t.dataset.ep||t.dataset.em){ const i=document.querySelector(`[data-emp="${t.dataset.ep||t.dataset.em}"]`); i.value=Math.max(0,(parseInt(i.value)||0)+(t.dataset.ep?1:-1)); volTag(i); }
   if(t.dataset.p){ qtd[t.dataset.p]++; $('#q-'+t.dataset.p).textContent = qtd[t.dataset.p]; }
   if(t.dataset.m){ qtd[t.dataset.m] = Math.max(1, qtd[t.dataset.m]-1); $('#q-'+t.dataset.m).textContent = qtd[t.dataset.m]; }
-  if(t.dataset.sab){ sab[t.dataset.sab] = t.dataset.v; t.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===t)); const pp=PRODUTOS.find(x=>x.id===t.dataset.sab); if(pp && pp.sabores==='choco') $('#pr-'+pp.id).innerHTML=priceHTML(pp); }
+  if(t.dataset.sab){ sab[t.dataset.sab] = t.dataset.v; t.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===t)); const pp=PRODUTOS.find(x=>x.id===t.dataset.sab); if(pp && pp.sabores==='choco'){ $('#pr-'+pp.id).innerHTML=priceHTML(pp); const ph=$('#ph-'+pp.id); if(ph){ ph.className=phCls(pp, t.dataset.v); ph.querySelector('.phi').innerHTML=phInner(pp, t.dataset.v); } } }
   if(t.dataset.csab){ sabC[t.dataset.csab] = t.dataset.v; t.parentElement.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===t)); const pp=PRODUTOS.find(x=>x.id===t.dataset.csab); $('#pr-'+pp.id).innerHTML=priceHTML(pp); const tot=extrasTotal(pp.id); $('#xs-'+pp.id).textContent = tot ? 'Extras: + '+brl(tot)+' · Cesta com extras: '+brl(cestaPreco(pp)+tot) : ''; }
   if(t.dataset.xopen){ const b=$('#xb-'+t.dataset.xopen); b.classList.toggle('hide'); t.textContent = b.classList.contains('hide') ? '＋ Adicionar mais itens nesta cesta' : '− Fechar itens extras'; }
   if(t.dataset.xp||t.dataset.xm){ const [cid,eid]=(t.dataset.xp||t.dataset.xm).split('|'); xq[cid]=xq[cid]||{};

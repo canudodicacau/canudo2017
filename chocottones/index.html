@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chocottones de Natal · Canudo di Cacau</title>
+<meta name="description" content="Chocottones de 850 g com massa de fermentação natural, chocolate nobre e muito recheio. Ninho com Nutella, Ferrero Rocher, Meteoreo e Kinder Bueno. Encomendas até 20/12 em Curitiba.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chocottones de Natal · Canudo di Cacau">
+<meta property="og:description" content="850 g, massa de fermentação natural, chocolate nobre e muito recheio. Encomendas até 20/12.">
+<meta property="og:image" content="https://canudodicacau.github.io/canudo2017/chocottones/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="theme-color" content="#1c0e07">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+<link rel="preload" href="fonts/CormorantGaramond.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Cormorant Garamond';src:url(fonts/CormorantGaramond.woff2) format('woff2');font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(fonts/CormorantGaramond-Italic.woff2) format('woff2');font-weight:300 700;font-style:italic;font-display:swap}
+@font-face{font-family:Montserrat;src:url(fonts/Montserrat.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--bg:#1c0e07;--card:#2a160c;--card2:#3a2013;--gold:#c9a35a;--gold2:#e4c27a;--tx:#f3e6cf;--tx2:#d8c8ad;--line:rgba(201,163,90,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Montserrat,system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:var(--gold2)}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.eyebrow{margin:0;font-size:13px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);font-weight:500}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;background:var(--gold);color:var(--bg);font-weight:600;font-size:16px;text-decoration:none;border:0;cursor:pointer;transition:background .2s}
+.btn:hover{background:var(--gold2);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.btn.ghost:hover{background:rgba(201,163,90,.12)}
+.btn svg{flex-shrink:0}
+
+/* topo */
+.hero{position:relative;text-align:center;padding:64px 0 56px;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:14px;border:1px solid rgba(201,163,90,.4);pointer-events:none}
+.hero h1{margin:8px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:clamp(68px,13vw,140px);line-height:1;color:var(--gold2)}
+.hero .sub{max-width:640px;margin:14px auto 0;font-size:clamp(16px,2.2vw,20px);color:#e9dcc4;text-wrap:balance}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.selos li{font-size:14px;font-weight:600;letter-spacing:1px;padding:8px 16px;border:1px solid var(--gold);color:var(--gold2)}
+.hero .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+
+/* sabores */
+.sabores{padding:24px 0 64px}
+.sabores h2,.info h2{margin:0 0 6px;text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:clamp(38px,5vw,52px);color:var(--tx)}
+.sabores .lead,.info .lead{margin:0 auto 32px;text-align:center;color:var(--tx2);max-width:560px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.card{background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column}
+.card.star{border-color:var(--gold)}
+.foto{position:relative;padding:0;border:0;background:var(--card2);cursor:zoom-in;display:block;width:100%;aspect-ratio:4/5;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.foto:hover img{transform:scale(1.03)}
+.zoom{position:absolute;right:12px;bottom:12px;display:flex;align-items:center;gap:6px;background:rgba(28,14,7,.78);color:var(--tx);font-size:12px;font-weight:600;padding:7px 11px;font-family:Montserrat,sans-serif}
+.tag{position:absolute;top:14px;left:14px;background:var(--gold);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:7px 12px}
+.cb{padding:24px 26px 26px;display:flex;flex-direction:column;gap:10px;flex-grow:1}
+.cb h3{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:36px;line-height:1.05}
+.cb p{margin:0;color:var(--tx2);font-size:16px;flex-grow:1}
+.cb .pr{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:8px}
+.preco{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700;font-size:40px;line-height:1;color:var(--gold2)}
+
+/* diferenciais */
+.dif{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:44px 0}
+.dif ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin:0;padding:0;list-style:none}
+.dif li{text-align:center}
+.dif svg{margin:0 auto 10px}
+.dif b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;color:var(--tx)}
+.dif span{font-size:14px;color:var(--tx2)}
+
+/* informações */
+.info{padding:60px 0}
+.infos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.infos div{border-top:1px solid var(--gold);padding-top:14px}
+.infos h3{margin:0 0 6px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600}
+.infos p{margin:0;font-size:16px}
+.cta{margin-top:40px;background:var(--gold);color:var(--bg);text-align:center;padding:34px 22px}
+.cta h2{margin:0;font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(32px,4vw,44px);color:var(--bg)}
+.cta p{margin:6px 0 20px;color:#3a2013}
+.cta .btn{background:var(--bg);color:var(--gold2)}
+.cta .btn:hover{background:#000}
+
+footer{text-align:center;padding:30px 0 110px;color:var(--tx2);font-size:14px}
+footer a{color:var(--gold2);text-decoration:none;font-weight:600}
+footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-bottom:10px}
+
+/* botão fixo no celular */
+.fixo{position:fixed;left:12px;right:12px;bottom:12px;z-index:20;display:none}
+.fixo .btn{width:100%;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+
+/* foto ampliada */
+dialog{padding:0;border:0;background:transparent;max-width:min(94vw,560px);max-height:94vh}
+dialog::backdrop{background:rgba(10,5,2,.88)}
+dialog img{width:100%;height:auto;max-height:86vh;object-fit:contain}
+dialog .cap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px 0;color:var(--tx)}
+dialog .cap b{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px}
+.fechar{min-width:44px;min-height:44px;background:var(--card);color:var(--tx);border:1px solid var(--line);font-size:22px;cursor:pointer}
+
+@media (max-width:820px){
+  .grid{grid-template-columns:1fr}
+  .dif ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .infos{grid-template-columns:1fr}
+  .fixo{display:block}
+  .hero{padding:52px 0 44px}
+  .eyebrow{font-size:12px;letter-spacing:3px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Canudo di Cacau · Natal 2026</p>
+    <h1>Chocottones</h1>
+    <p class="sub">Massa de fermentação natural feita em pequenas fornadas, chocolate nobre e muito recheio</p>
+    <ul class="selos">
+      <li>850 g</li>
+      <li>Muito recheio</li>
+      <li>Sob encomenda</li>
+    </ul>
+    <div class="acts">
+      <a class="btn" href="#sabores">Ver os sabores</a>
+      <a class="btn ghost" data-wa="Olá! Vi o cardápio de chocottones e quero fazer uma encomenda." href="https://wa.me/5541997514973" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="sabores" id="sabores">
+  <div class="wrap">
+    <h2>Escolha o seu</h2>
+    <p class="lead">Quatro sabores, todos com 850 g. Toque na foto para ver o chocottone inteiro.</p>
+    <div class="grid">
+
+      <article class="card">
+        <button class="foto" type="button" data-full="img/ninho-full.jpg" data-nome="Nhá Benta de Ninho com Nutella" aria-label="Ampliar foto do chocottone Nhá Benta de Ninho com Nutella">
+          <img src="img/ninho.jpg" alt="Chocottone Nhá Benta de Ninho com Nutella cortado, com o recheio escorrendo" loading="lazy" width="720" height="900">
+          <span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Ampliar</span>
+        </button>
+        <div class="cb">
+          <h3>Nhá Benta de Ninho com Nutella</h3>
+          <p>Corte e veja escorrer: nhá benta cremosa de leite Ninho abraçando uma camada generosa de ganache de Nutella. Difícil parar na primeira fatia.</p>
+          <div class="pr">
+            <span class="preco">R$ 89,90</span>
+            <a class="btn" data-wa="Olá! Quero encomendar o Chocottone Nhá Benta de Ninho com Nutella (R$ 89,90)." href="https://wa.me/5541997514973" target="_blank" rel="noopener">Quero este</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <button class="foto" type="button" data-full="img/ferrero-full.jpg" data-nome="Ferrero Rocher" aria-label="Ampliar foto do chocottone Ferrero Rocher">
+          <img src="img/ferrero.jpg" alt="Chocottone Ferrero Rocher coberto de avelãs, com um Ferrero Rocher por cima" loading="lazy" width="720" height="900">
+          <span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Ampliar</span>
+        </button>
+        <div class="cb">
+          <h3>Ferrero Rocher</h3>
+          <p>Cobertura de chocolate ao leite, com pedaços generosos de avelãs e pequenos segredos crocantes. Por dentro, uma aventura para quem gosta de Ferrero Rocher: a experiência vale cada fatia.</p>
+          <div class="pr">
+            <span class="preco">R$ 99,90</span>
+            <a class="btn" data-wa="Olá! Quero encomendar o Chocottone Ferrero Rocher (R$ 99,90)." href="https://wa.me/5541997514973" target="_blank" rel="noopener">Quero este</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <button class="foto" type="button" data-full="img/meteoreo-full.jpg" data-nome="Meteoreo" aria-label="Ampliar foto do chocottone Meteoreo">
+          <img src="img/meteoreo.jpg" alt="Chocottone Meteoreo com cobertura de chocolate branco e pedaços de Oreo" loading="lazy" width="720" height="900">
+          <span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Ampliar</span>
+        </button>
+        <div class="cb">
+          <h3>Meteoreo</h3>
+          <p>Coberto com o melhor chocolate branco do mercado atual e pedaços de bolacha Oreo. Por dentro, a explosão continua, sem delicadeza: o sabor da ganache com pedaços de Oreo e a maciez da nossa massa de fermentação natural contrastam de maneira única.</p>
+          <div class="pr">
+            <span class="preco">R$ 99,90</span>
+            <a class="btn" data-wa="Olá! Quero encomendar o Chocottone Meteoreo (R$ 99,90)." href="https://wa.me/5541997514973" target="_blank" rel="noopener">Quero este</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card star">
+        <button class="foto" type="button" data-full="img/kinder-full.jpg" data-nome="Kinder Bueno" aria-label="Ampliar foto do chocottone Kinder Bueno">
+          <img src="img/kinder.jpg" alt="Chocottone Kinder Bueno com cobertura de chocolate e Kinder Bueno por cima" loading="lazy" width="720" height="900">
+          <span class="tag">O queridinho</span>
+          <span class="zoom" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>Ampliar</span>
+        </button>
+        <div class="cb">
+          <h3>Kinder Bueno</h3>
+          <p>Nosso clássico Kinder Bueno veio forte nesta temporada. O creme é feito assim: batemos no mixer o Kinder Bueno que você já conhece, e ele vira uma pasta que você precisa descobrir. Experimente!</p>
+          <div class="pr">
+            <span class="preco">R$ 109,90</span>
+            <a class="btn" data-wa="Olá! Quero encomendar o Chocottone Kinder Bueno (R$ 109,90)." href="https://wa.me/5541997514973" target="_blank" rel="noopener">Quero este</a>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="dif" aria-label="Diferenciais">
+  <div class="wrap">
+    <ul>
+      <li>
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c9a35a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z"/><path d="M12 9v6M9.5 12.5L12 15l2.5-2.5"/></svg>
+        <b>Fermentação natural</b><span>Massa leve e macia</span>
+      </li>
+      <li>
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c9a35a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M2 10h20M7 10V7a5 5 0 0 1 10 0v3"/></svg>
+        <b>Pequenas fornadas</b><span>Feito à mão, sob encomenda</span>
+      </li>
+      <li>
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c9a35a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 9h16M4 15h16M12 3v18"/></svg>
+        <b>Chocolate nobre</b><span>Na cobertura e no recheio</span>
+      </li>
+      <li>
+        <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c9a35a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-2 6-2 9 0s6 2 9 0"/><path d="M3 17c3-2 6-2 9 0s6 2 9 0"/><path d="M3 7c3-2 6-2 9 0s6 2 9 0"/></svg>
+        <b>Muito recheio</b><span>Em cada fatia</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="info" id="info">
+  <div class="wrap">
+    <h2>Como encomendar</h2>
+    <p class="lead">Faça seu pedido pelo WhatsApp. A gente confirma a data e prepara o seu chocottone.</p>
+    <div class="infos">
+      <div><h3>Encomendas</h3><p>Até 20/12, com 50% de sinal na encomenda</p></div>
+      <div><h3>Pagamento</h3><p>3x sem juros em compras acima de R$ 300</p></div>
+      <div><h3>Validade</h3><p>Melhor em até 3 dias · até 7 dias na geladeira</p></div>
+    </div>
+    <div class="cta">
+      <h2>Garanta o seu para a ceia</h2>
+      <p>As fornadas são pequenas. Encomende com antecedência.</p>
+      <a class="btn" data-wa="Olá! Vi o cardápio de chocottones e quero fazer uma encomenda." href="https://wa.me/5541997514973" target="_blank" rel="noopener">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+        Encomendar pelo WhatsApp
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a data-wa="Olá! Vi o cardápio de chocottones e quero fazer uma encomenda." href="https://wa.me/5541997514973" target="_blank" rel="noopener">(41) 99751-4973</a>
+      <a href="https://www.instagram.com/canudodicacau/" target="_blank" rel="noopener">@canudodicacau</a>
+    </div>
+    <p>Canudo di Cacau · Curitiba, PR</p>
+  </div>
+</footer>
+
+<div class="fixo">
+  <a class="btn" data-wa="Olá! Vi o cardápio de chocottones e quero fazer uma encomenda." href="https://wa.me/5541997514973" target="_blank" rel="noopener">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.4 8.4 0 1 1 21 11.5z"/></svg>
+    Encomendar pelo WhatsApp
+  </a>
+</div>
+
+<dialog id="zoom" aria-label="Foto ampliada">
+  <img id="zImg" src="" alt="">
+  <div class="cap"><b id="zNome"></b><button class="fechar" type="button" id="zFechar" aria-label="Fechar foto">×</button></div>
+</dialog>
+
+<script>
+// Links do WhatsApp com a mensagem pronta
+document.querySelectorAll('[data-wa]').forEach(a => {
+  a.href = 'https://wa.me/5541997514973?text=' + encodeURIComponent(a.dataset.wa);
+});
+// Foto ampliada
+const dlg = document.getElementById('zoom'), zImg = document.getElementById('zImg'), zNome = document.getElementById('zNome');
+document.querySelectorAll('.foto').forEach(b => b.addEventListener('click', () => {
+  zImg.src = b.dataset.full; zImg.alt = 'Chocottone ' + b.dataset.nome; zNome.textContent = b.dataset.nome;
+  if (dlg.showModal) dlg.showModal(); else window.open(b.dataset.full, '_blank');
+}));
+document.getElementById('zFechar').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg || e.target === zImg) dlg.close(); });
+</script>
+</body>
+</html>
